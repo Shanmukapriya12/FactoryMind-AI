@@ -1,11 +1,21 @@
 import os
+import streamlit as st
 from dotenv import load_dotenv
 import google.generativeai as genai
 
+from backend.rag import split_into_chunks, retrieve_best_chunk
+
+# Load .env (works locally)
 load_dotenv()
 
+# Get API Key
 API_KEY = os.getenv("GEMINI_API_KEY")
 
+# If deployed on Streamlit Cloud
+if not API_KEY:
+    API_KEY = st.secrets["GEMINI_API_KEY"]
+
+# Configure Gemini
 genai.configure(api_key=API_KEY)
 
 # Load Gemini model
@@ -23,10 +33,10 @@ def ask_gemini(document_text, question):
     # Split document
     chunks = split_into_chunks(document_text)
 
-    # Retrieve best matching chunk
+    # Retrieve best chunk
     best_chunk = retrieve_best_chunk(chunks, question)
 
-    # If nothing relevant is found
+    # No matching content
     if not best_chunk.strip():
         return "I couldn't find that information in the uploaded document."
 
